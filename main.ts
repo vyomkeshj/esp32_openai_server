@@ -10,25 +10,9 @@ import { isDev } from "./utils.ts";
 import { connectToOpenAI } from "./models/openai.ts";
 
 // ------------------------
-// Minimal app types (no auth / no DB)
+// Minimal payload (no user)
 // ------------------------
-type IUser = {
-    user_id: string;
-    personality?: {
-        provider?: "openai";
-        oai_voice?: string;
-        pitch_factor?: number;
-        key?: string | null;
-    } | null;
-    device?: {
-        volume?: number;
-        is_ota?: boolean;
-        is_reset?: boolean;
-    } | null;
-};
-
-type IPayload = {
-    user: IUser;
+type AppPayload = {
     supabase: unknown; // not used; passed as harmless null-ish
     timestamp: string;
 };
@@ -98,7 +82,7 @@ const server = createServer();
 
 const wss: _WebSocketServer = new WebSocketServer({
     noServer: true,
-    handleProtocols: (protocols) => pickArduinoProtocol(protocols),
+    handleProtocols: (protocols, _request) => pickArduinoProtocol(protocols) ?? false,
 });
 
 wss.on("connection", async (ws: WSWebSocket) => {
@@ -121,34 +105,20 @@ wss.on("connection", async (ws: WSWebSocket) => {
         });
     }
 
-    // No auth, minimal payload
-    const payload: IPayload = {
-        user: {
-            user_id: "anon",
-            personality: {
-                provider: "openai",
-                oai_voice: "ash",
-                pitch_factor: 1,
-                key: null,
-            },
-            device: {
-                volume: 70,
-                is_ota: false,
-                is_reset: false,
-            },
-        },
+    // Minimal payload (no user)
+    const payload: AppPayload = {
         supabase: null,
         timestamp: new Date().toISOString(),
     };
 
-    // Initial config push
+    // Initial config push (static defaults)
     ws.send(
         JSON.stringify({
             type: "auth",
-            volume_control: payload.user.device?.volume ?? 70,
-            is_ota: payload.user.device?.is_ota ?? false,
-            is_reset: payload.user.device?.is_reset ?? false,
-            pitch_factor: payload.user.personality?.pitch_factor ?? 1,
+            volume_control: 70,
+            is_ota: false,
+            is_reset: false,
+            pitch_factor: 1,
         }),
     );
 
@@ -218,8 +188,8 @@ wss.on("connection", async (ws: WSWebSocket) => {
 
     // Bridge to OpenAI Realtime
     await connectToOpenAI(
-        ws as unknown as WebSocket,
-        payload,
+        ws,
+        payload as unknown as IPayload,
         connectionPcmFile,
         firstMessage,
         systemPrompt,

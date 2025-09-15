@@ -159,10 +159,8 @@ ${chatHistory}
 export const createFirstMessage = (
     payload: IPayload,
 ): string => {
-    const { timestamp, user } = payload;
-
-    const firstMessagePrompt = user.personality?.first_message_prompt
-        ? `Always start the conversation following these instructions from the user: ${user.personality?.first_message_prompt}`
+    const firstMessagePrompt = payload.user?.personality?.first_message_prompt
+        ? `Always start the conversation following these instructions from the user: ${payload.user?.personality?.first_message_prompt}`
         : "Say hello to the user";
 
     return firstMessagePrompt;
@@ -175,6 +173,11 @@ export const createSystemPrompt = (
     const { user, timestamp } = payload;
     const chatHistoryString = composeChatHistory(chatHistory);
     console.log("chatHistoryString", chatHistoryString);
+
+    if (!user) {
+        return `The current time is: ${timestamp}\n\nChat History:\n${chatHistoryString}\n`;
+    }
+
     const commonPrompt = getCommonPromptTemplate(
         chatHistoryString,
         user,
@@ -193,7 +196,8 @@ export const createSystemPrompt = (
             systemPrompt = UserPromptTemplate(user);
             break;
         default:
-            throw new Error("Invalid user type");
+            systemPrompt = "";
+            break;
     }
     return commonPrompt + systemPrompt;
 };

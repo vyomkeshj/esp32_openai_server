@@ -34,14 +34,15 @@ const sendFirstMessage = (client: RealtimeClient, firstMessage: string) => {
 	});
 };
 
+
 export const connectToOpenAI = async (
-	ws: WebSocket,
+	ws: WSWebSocket,
 	payload: IPayload,
 	connectionPcmFile: Deno.FsFile | null,
 	firstMessage: string,
 	systemPrompt: string,
 ) => {
-	const { user, supabase } = payload;
+	const { supabase } = payload;
 
 	let currentItemId: string | null = null;
 	let currentCallId: string | null = null;
@@ -170,6 +171,14 @@ export const connectToOpenAI = async (
 			// await addConversation(supabase, "assistant", event.transcript, user);
 		} else if (event.type === "input_audio_buffer.committed") {
 			ws.send(JSON.stringify({ type: "server", msg: "AUDIO.COMMITTED" }));
+
+			
+		} else if (event.type === "input_audio_buffer.speech_started") {
+			console.log("------- input_audio_buffer.speech_started -------");
+			console.log(event);
+		} else if (event.type === "input_audio_buffer.speech_stopped") {
+			console.log("------- input_audio_buffer.speech_stopped -------");
+			console.log(event);
 		}
 
 		// EventProcessor-driven events
@@ -364,7 +373,7 @@ export const connectToOpenAI = async (
 			// input_audio_noise_reduction: {
 			// 	type: "near_field",
 			// },
-			voice: user.personality?.oai_voice ?? "sage",
+			voice: "ash",
 			instructions: systemPrompt,
 			input_audio_transcription: { model: "whisper-1" },
 		};

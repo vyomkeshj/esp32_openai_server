@@ -12,9 +12,9 @@ declare global {
     }
 
     interface IPayload {
-        user: IUser;
-        supabase: SupabaseClient;
+        supabase: unknown;
         timestamp: string;
+        user?: IUser;
     }
 
     interface IDevice {
