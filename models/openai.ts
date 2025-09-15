@@ -174,6 +174,8 @@ export const connectToOpenAI = async (
 
 			
 		} else if (event.type === "input_audio_buffer.speech_started") {
+			ws.send(JSON.stringify({ type: "server", msg: "AUDIO.COMMITTED" }));
+
 			console.log("------- input_audio_buffer.speech_started -------");
 			console.log(event);
 		} else if (event.type === "input_audio_buffer.speech_stopped") {
