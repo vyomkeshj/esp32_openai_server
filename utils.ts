@@ -24,8 +24,8 @@ const encoder = new Encoder({
 encoder.expert_frame_duration = FRAME_DURATION;
 encoder.bitrate = 12000;
 
-export const openaiApiKey = Deno.env.get("OPENAI_API_KEY");
-export const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
+export const openaiApiKey = Deno.env.get("OPENAI_API_KEY") || "";
+export const geminiApiKey = Deno.env.get("GEMINI_API_KEY") || "";
 
 export { encoder, FRAME_SIZE };
 

@@ -19,7 +19,8 @@
     }
   },
   "compilerOptions": {
-    "lib": ["deno.window", "deno.ns"]
+    "lib": ["deno.window", "deno.ns"],
+    "types": ["./types.d.ts"]
   },
   "lint": {
     "files": {
